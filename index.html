@@ -1,0 +1,893 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tour Itinerary Cost Calculator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f6fb;
+            color: #263449;
+            padding: 28px;
+        }
+
+        .container {
+            max-width: 1450px;
+            margin: auto;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .topbar h1 {
+            font-size: 25px;
+            color: #172d4d;
+            margin-bottom: 6px;
+        }
+
+        .topbar p {
+            color: #778397;
+            font-size: 13px;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        button {
+            border: none;
+            border-radius: 7px;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .btn-blue {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-green {
+            background: #16a36a;
+            color: white;
+        }
+
+        .btn-red {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-gray {
+            background: #e8edf5;
+            color: #34445b;
+        }
+
+        .btn-print {
+            background: #172d4d;
+            color: white;
+        }
+
+        .info-card,
+        .table-card,
+        .calculator-card,
+        .summary-card {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 14px rgba(25, 45, 75, 0.06);
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #172d4d;
+            margin-bottom: 18px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            color: #637187;
+            margin-bottom: 7px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #dce3ed;
+            border-radius: 7px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .form-group input:focus {
+            border-color: #2563eb;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            border: 1px solid #dfe5ee;
+            padding: 10px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        thead th {
+            background: #172d4d;
+            color: white;
+            font-weight: bold;
+        }
+
+        th:first-child,
+        td:first-child {
+            text-align: left;
+            min-width: 180px;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f8faff;
+        }
+
+        tbody input {
+            width: 100%;
+            min-width: 85px;
+            border: 1px solid transparent;
+            background: transparent;
+            padding: 7px;
+            outline: none;
+            text-align: center;
+            font-size: 13px;
+            color: #263449;
+        }
+
+        tbody input:focus {
+            border-color: #2563eb;
+            border-radius: 5px;
+            background: white;
+        }
+
+        .item-name {
+            text-align: left;
+            min-width: 140px;
+        }
+
+        .total-row td {
+            background: #eaf1ff;
+            color: #173b79;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .action-cell {
+            min-width: 65px;
+        }
+
+        .delete-row {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 6px 9px;
+        }
+
+        .table-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 15px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .summary-box {
+            background: #f0f5ff;
+            border: 1px solid #dce8ff;
+            border-radius: 9px;
+            padding: 18px;
+        }
+
+        .summary-box p {
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .summary-box h2 {
+            color: #174ea6;
+            font-size: 23px;
+        }
+
+        .calculator-table {
+            min-width: 600px;
+        }
+
+        .calculator-table input,
+        .calculator-table select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #dce3ed;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        .result-cell {
+            font-weight: bold;
+            color: #174ea6;
+        }
+
+        .footer {
+            text-align: center;
+            color: #8994a5;
+            font-size: 11px;
+            padding: 15px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 13px;
+            }
+
+            .info-grid,
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar h1 {
+                font-size: 20px;
+            }
+
+            .info-card,
+            .table-card,
+            .calculator-card,
+            .summary-card {
+                padding: 15px;
+            }
+        }
+
+        /* PENGATURAN CETAK PDF */
+        @media print {
+            @page {
+                size: landscape;
+                margin: 12mm;
+            }
+
+            body {
+                background: white !important;
+                padding: 0 !important;
+                color: #222;
+            }
+
+            .container {
+                max-width: 100%;
+            }
+
+            .topbar {
+                margin-bottom: 15px;
+            }
+
+            .topbar h1 {
+                font-size: 20px;
+            }
+
+            .button-group,
+            .table-actions,
+            .action-cell,
+            .delete-row,
+            .footer {
+                display: none !important;
+            }
+
+            .info-card,
+            .table-card,
+            .calculator-card,
+            .summary-card {
+                box-shadow: none !important;
+                border: 1px solid #ddd;
+                break-inside: avoid;
+                margin-bottom: 12px;
+                padding: 14px;
+            }
+
+            .table-wrapper {
+                overflow: visible !important;
+            }
+
+            table {
+                min-width: 0 !important;
+                width: 100% !important;
+            }
+
+            th, td {
+                font-size: 10px !important;
+                padding: 7px !important;
+                border: 1px solid #999 !important;
+            }
+
+            tbody input {
+                border: none !important;
+                padding: 3px !important;
+                font-size: 10px !important;
+                color: black !important;
+            }
+
+            .form-group input {
+                border: none !important;
+                padding: 3px !important;
+                color: black !important;
+            }
+
+            .calculator-table input,
+            .calculator-table select {
+                border: none !important;
+                padding: 3px !important;
+                appearance: none;
+                color: black !important;
+            }
+
+            .total-row td {
+                background: #eaf1ff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            thead th {
+                background: #172d4d !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .summary-box {
+                background: #f0f5ff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="topbar">
+        <div>
+            <h1>Tour Itinerary Cost Calculator</h1>
+            <p>Sistem perhitungan biaya perjalanan wisata</p>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-print" onclick="cetakPDF()">
+                Cetak / Simpan PDF
+            </button>
+        </div>
+    </div>
+
+    <!-- INFORMASI TOUR -->
+    <div class="info-card">
+        <div class="section-title">Informasi Perjalanan</div>
+
+        <div class="info-grid">
+            <div class="form-group">
+                <label>Nama Tour</label>
+                <input type="text" id="namaTour" placeholder="Masukkan nama tour">
+            </div>
+
+            <div class="form-group">
+                <label>Destinasi</label>
+                <input type="text" id="destinasi" placeholder="Masukkan destinasi">
+            </div>
+
+            <div class="form-group">
+                <label>Jumlah Peserta</label>
+                <input type="number" id="jumlahPeserta" min="1" value="1">
+            </div>
+        </div>
+    </div>
+
+    <!-- TABEL BIAYA -->
+    <div class="table-card">
+        <div class="section-title">Rincian Biaya Itinerary</div>
+
+        <div class="table-wrapper">
+            <table id="tabelTour">
+                <thead>
+                    <tr id="headerTour">
+                        <th>Keterangan</th>
+                        <th>Day 1</th>
+                        <th>Day 2</th>
+                        <th>Day 3</th>
+                        <th>Day 4</th>
+                        <th class="action-cell">Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody id="bodyTour">
+                    <tr>
+                        <td><input class="item-name" value="Bus"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td class="action-cell"><button class="delete-row" onclick="hapusBaris(this)">Hapus</button></td>
+                    </tr>
+
+                    <tr>
+                        <td><input class="item-name" value="Guide"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td class="action-cell"><button class="delete-row" onclick="hapusBaris(this)">Hapus</button></td>
+                    </tr>
+
+                    <tr>
+                        <td><input class="item-name" value="Speed Boat"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td class="action-cell"><button class="delete-row" onclick="hapusBaris(this)">Hapus</button></td>
+                    </tr>
+
+                    <tr>
+                        <td><input class="item-name" value="Slow Boat"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td class="action-cell"><button class="delete-row" onclick="hapusBaris(this)">Hapus</button></td>
+                    </tr>
+
+                    <tr>
+                        <td><input class="item-name" value="Hotel"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td class="action-cell"><button class="delete-row" onclick="hapusBaris(this)">Hapus</button></td>
+                    </tr>
+
+                    <tr>
+                        <td><input class="item-name" value="Makan"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td class="action-cell"><button class="delete-row" onclick="hapusBaris(this)">Hapus</button></td>
+                    </tr>
+
+                    <tr>
+                        <td><input class="item-name" value="Foto Grup"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td class="action-cell"><button class="delete-row" onclick="hapusBaris(this)">Hapus</button></td>
+                    </tr>
+
+                    <tr>
+                        <td><input class="item-name" value="Air Mineral"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td class="action-cell"><button class="delete-row" onclick="hapusBaris(this)">Hapus</button></td>
+                    </tr>
+
+                    <tr>
+                        <td><input class="item-name" value="Parkir"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td class="action-cell"><button class="delete-row" onclick="hapusBaris(this)">Hapus</button></td>
+                    </tr>
+
+                    <tr>
+                        <td><input class="item-name" value="Single Occupancy"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td><input class="nominal" value="0" oninput="formatInput(this)"></td>
+                        <td class="action-cell"><button class="delete-row" onclick="hapusBaris(this)">Hapus</button></td>
+                    </tr>
+                </tbody>
+
+                <tfoot>
+                    <tr class="total-row" id="totalTour">
+                        <td>TOTAL PER DAY</td>
+                        <td class="total-day">Rp 0</td>
+                        <td class="total-day">Rp 0</td>
+                        <td class="total-day">Rp 0</td>
+                        <td class="total-day">Rp 0</td>
+                        <td class="action-cell"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="table-actions">
+            <button class="btn-blue" onclick="tambahBaris()">
+                + Tambah Baris
+            </button>
+
+            <button class="btn-green" onclick="tambahDay()">
+                + Tambah Day
+            </button>
+
+            <button class="btn-red" onclick="hapusDay()">
+                - Hapus Day
+            </button>
+        </div>
+    </div>
+
+    <!-- RINGKASAN -->
+    <div class="summary-card">
+        <div class="section-title">Ringkasan Biaya Perjalanan</div>
+
+        <div class="summary-grid">
+            <div class="summary-box">
+                <p>Total Seluruh Biaya</p>
+                <h2 id="grandTotal">Rp 0</h2>
+            </div>
+
+            <div class="summary-box">
+                <p>Biaya Per Peserta</p>
+                <h2 id="biayaPeserta">Rp 0</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- KALKULATOR TAMBAHAN -->
+    <div class="calculator-card">
+        <div class="section-title">Kalkulator Tambahan</div>
+
+        <div class="table-wrapper">
+            <table class="calculator-table">
+                <thead>
+                    <tr>
+                        <th>Angka Pertama</th>
+                        <th>Operator</th>
+                        <th>Angka Kedua</th>
+                        <th>Hasil</th>
+                        <th class="action-cell">Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody id="bodyKalkulator">
+                    <tr>
+                        <td><input type="text" class="angka1" value="0" oninput="formatInput(this)"></td>
+                        <td>
+                            <select class="operator" onchange="hitungOperasi()">
+                                <option value="+">+</option>
+                                <option value="-">−</option>
+                                <option value="*">×</option>
+                                <option value="/">÷</option>
+                            </select>
+                        </td>
+                        <td><input type="text" class="angka2" value="0" oninput="formatInput(this)"></td>
+                        <td class="result-cell">0</td>
+                        <td class="action-cell">
+                            <button class="delete-row" onclick="hapusOperasi(this)">Hapus</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-actions">
+            <button class="btn-blue" onclick="tambahOperasi()">
+                + Tambah Perhitungan
+            </button>
+        </div>
+    </div>
+
+    <div class="footer">
+        Tour Itinerary Cost Calculator
+    </div>
+
+</div>
+
+<script>
+    // FORMAT ANGKA RUPIAH
+    function formatRupiah(angka) {
+        return Number(angka || 0).toLocaleString("id-ID");
+    }
+
+    function ambilAngka(nilai) {
+        return Number(String(nilai).replace(/\D/g, "")) || 0;
+    }
+
+    function formatInput(input) {
+        const angka = ambilAngka(input.value);
+        input.value = formatRupiah(angka);
+        hitungTotal();
+        hitungOperasi();
+    }
+
+    // HITUNG TOTAL BIAYA
+    function hitungTotal() {
+        const body = document.getElementById("bodyTour");
+        const rows = body.querySelectorAll("tr");
+        const jumlahDay = document.querySelectorAll("#headerTour th").length - 2;
+
+        let totalKeseluruhan = 0;
+        const totalPerDay = Array(jumlahDay).fill(0);
+
+        rows.forEach(row => {
+            const inputs = row.querySelectorAll(".nominal");
+
+            inputs.forEach((input, index) => {
+                if (index < jumlahDay) {
+                    totalPerDay[index] += ambilAngka(input.value);
+                }
+            });
+        });
+
+        totalPerDay.forEach(total => {
+            totalKeseluruhan += total;
+        });
+
+        const totalCells = document.querySelectorAll(".total-day");
+
+        totalCells.forEach((cell, index) => {
+            cell.textContent = "Rp " + formatRupiah(totalPerDay[index] || 0);
+        });
+
+        document.getElementById("grandTotal").textContent =
+            "Rp " + formatRupiah(totalKeseluruhan);
+
+        const peserta = Math.max(
+            1,
+            Number(document.getElementById("jumlahPeserta").value) || 1
+        );
+
+        document.getElementById("biayaPeserta").textContent =
+            "Rp " + formatRupiah(Math.round(totalKeseluruhan / peserta));
+    }
+
+    // TAMBAH BARIS BIAYA
+    function tambahBaris() {
+        const body = document.getElementById("bodyTour");
+        const jumlahDay = document.querySelectorAll("#headerTour th").length - 2;
+
+        const row = document.createElement("tr");
+
+        const namaCell = document.createElement("td");
+        const namaInput = document.createElement("input");
+        namaInput.className = "item-name";
+        namaInput.placeholder = "Nama biaya";
+        namaCell.appendChild(namaInput);
+        row.appendChild(namaCell);
+
+        for (let i = 0; i < jumlahDay; i++) {
+            const cell = document.createElement("td");
+            const input = document.createElement("input");
+
+            input.className = "nominal";
+            input.value = "0";
+            input.addEventListener("input", function() {
+                formatInput(this);
+            });
+
+            cell.appendChild(input);
+            row.appendChild(cell);
+        }
+
+        const actionCell = document.createElement("td");
+        actionCell.className = "action-cell";
+
+        const button = document.createElement("button");
+        button.className = "delete-row";
+        button.textContent = "Hapus";
+        button.onclick = function() {
+            hapusBaris(button);
+        };
+
+        actionCell.appendChild(button);
+        row.appendChild(actionCell);
+
+        body.appendChild(row);
+        hitungTotal();
+    }
+
+    // HAPUS BARIS
+    function hapusBaris(button) {
+        button.closest("tr").remove();
+        hitungTotal();
+    }
+
+    // TAMBAH DAY
+    function tambahDay() {
+        const header = document.getElementById("headerTour");
+        const totalRow = document.getElementById("totalTour");
+
+        const jumlahDay = header.querySelectorAll("th").length - 2;
+
+        if (jumlahDay >= 14) {
+            alert("Maksimal 14 Day.");
+            return;
+        }
+
+        const nomorDay = jumlahDay + 1;
+
+        const th = document.createElement("th");
+        th.textContent = "Day " + nomorDay;
+
+        header.insertBefore(th, header.lastElementChild);
+
+        const rows = document.querySelectorAll("#bodyTour tr");
+
+        rows.forEach(row => {
+            const td = document.createElement("td");
+            const input = document.createElement("input");
+
+            input.className = "nominal";
+            input.value = "0";
+
+            input.addEventListener("input", function() {
+                formatInput(this);
+            });
+
+            td.appendChild(input);
+            row.insertBefore(td, row.lastElementChild);
+        });
+
+        const totalCell = document.createElement("td");
+        totalCell.className = "total-day";
+        totalCell.textContent = "Rp 0";
+
+        totalRow.insertBefore(totalCell, totalRow.lastElementChild);
+
+        hitungTotal();
+    }
+
+    // HAPUS DAY
+    function hapusDay() {
+        const header = document.getElementById("headerTour");
+        const jumlahDay = header.querySelectorAll("th").length - 2;
+
+        if (jumlahDay <= 1) {
+            alert("Minimal harus ada 1 Day.");
+            return;
+        }
+
+        header.children[jumlahDay].remove();
+
+        document.querySelectorAll("#bodyTour tr").forEach(row => {
+            row.children[jumlahDay].remove();
+        });
+
+        document.getElementById("totalTour").children[jumlahDay].remove();
+
+        hitungTotal();
+    }
+
+    // KALKULATOR TAMBAHAN
+    function hitungOperasi() {
+        const rows = document.querySelectorAll("#bodyKalkulator tr");
+
+        rows.forEach(row => {
+            const angka1 = ambilAngka(row.querySelector(".angka1").value);
+            const angka2 = ambilAngka(row.querySelector(".angka2").value);
+            const operator = row.querySelector(".operator").value;
+
+            let hasil = 0;
+
+            if (operator === "+") {
+                hasil = angka1 + angka2;
+            } else if (operator === "-") {
+                hasil = angka1 - angka2;
+            } else if (operator === "*") {
+                hasil = angka1 * angka2;
+            } else if (operator === "/") {
+                hasil = angka2 === 0 ? null : angka1 / angka2;
+            }
+
+            row.querySelector(".result-cell").textContent =
+                hasil === null ? "Tidak dapat dibagi 0" : formatRupiah(hasil);
+        });
+    }
+
+    function tambahOperasi() {
+        const body = document.getElementById("bodyKalkulator");
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td><input type="text" class="angka1" value="0"></td>
+            <td>
+                <select class="operator">
+                    <option value="+">+</option>
+                    <option value="-">−</option>
+                    <option value="*">×</option>
+                    <option value="/">÷</option>
+                </select>
+            </td>
+            <td><input type="text" class="angka2" value="0"></td>
+            <td class="result-cell">0</td>
+            <td class="action-cell">
+                <button class="delete-row" onclick="hapusOperasi(this)">Hapus</button>
+            </td>
+        `;
+
+        row.querySelectorAll(".angka1, .angka2").forEach(input => {
+            input.addEventListener("input", function() {
+                formatInput(this);
+            });
+        });
+
+        row.querySelector(".operator").addEventListener("change", hitungOperasi);
+
+        body.appendChild(row);
+        hitungOperasi();
+    }
+
+    function hapusOperasi(button) {
+        button.closest("tr").remove();
+        hitungOperasi();
+    }
+
+    // CETAK ATAU SIMPAN SEBAGAI PDF
+    function cetakPDF() {
+        hitungTotal();
+        hitungOperasi();
+
+        // Memanggil dialog cetak bawaan browser.
+        // Pilih "Save as PDF" pada bagian Destination.
+        window.print();
+    }
+
+    // HITUNG ULANG KETIKA JUMLAH PESERTA BERUBAH
+    document.getElementById("jumlahPeserta").addEventListener("input", hitungTotal);
+
+    // HITUNG TOTAL PERTAMA KALI HALAMAN DIBUKA
+    hitungTotal();
+    hitungOperasi();
+</script>
+
+</body>
+</html>
